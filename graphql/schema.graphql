@@ -1,0 +1,44 @@
+type Mahasiswa {
+    id: ID!
+    nim: String!
+    nama: String!
+    angkatan: Int!
+    jurusan: String!
+}
+
+type Query {
+    mahasiswas(
+        jurusan: String @eq
+        angkatan: Int @eq
+    ): [Mahasiswa!]! @paginate(
+        defaultCount: 5
+        model: "App\\Models\\Mahasiswa"
+    )
+
+    mahasiswa(id: ID! @eq): Mahasiswa
+        @find(model: "App\\Models\\Mahasiswa")
+}
+
+input CreateMahasiswaInput {
+    nim: String! @rules(apply: ["max:20", "unique:mahasiswas,nim"])
+    nama: String! @rules(apply: ["max:100"])
+    angkatan: Int! @rules(apply: ["integer", "min:2000"])
+    jurusan: String! @rules(apply: ["max:100"])
+}
+
+input UpdateMahasiswaInput {
+    id: ID!
+    nim: String
+    nama: String
+    angkatan: Int
+    jurusan: String
+}
+
+type Mutation {
+    createMahasiswa(input: CreateMahasiswaInput! @spread): Mahasiswa!
+        @create(model: "App\\Models\\Mahasiswa")
+    updateMahasiswa(input: UpdateMahasiswaInput! @spread): Mahasiswa!
+        @update(model: "App\\Models\\Mahasiswa")
+    deleteMahasiswa(id: ID! @whereKey): Mahasiswa
+        @delete(model: "App\\Models\\Mahasiswa")
+}
