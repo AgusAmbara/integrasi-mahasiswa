@@ -1,9 +1,32 @@
+scalar Date @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\Date")
+
 type Mahasiswa {
     id: ID!
     nim: String!
     nama: String!
     angkatan: Int!
     jurusan: String!
+    memberships: [Membership!]! @hasMany
+}
+
+type MembershipPlan {
+    id: ID!
+    nama: String!
+    harga: Int!
+    durasi_hari: Int!
+    memberships: [Membership!]! @hasMany
+}
+
+type Membership {
+    id: ID!
+    mahasiswa_id: ID!
+    membership_plan_id: ID!
+    status: String!
+    start_date: Date
+    end_date: Date
+    order_id: String
+    mahasiswa: Mahasiswa! @belongsTo
+    plan: MembershipPlan! @belongsTo
 }
 
 type Query {
@@ -17,6 +40,20 @@ type Query {
 
     mahasiswa(id: ID! @eq): Mahasiswa
         @find(model: "App\\Models\\Mahasiswa")
+
+    membershipPlans: [MembershipPlan!]!
+        @all(model: "App\\Models\\MembershipPlan")
+
+    memberships(
+        status: String @eq
+        mahasiswa_id: ID @eq
+    ): [Membership!]! @paginate(
+        defaultCount: 10
+        model: "App\\Models\\Membership"
+    )
+
+    membership(id: ID! @eq): Membership
+        @find(model: "App\\Models\\Membership")
 }
 
 input CreateMahasiswaInput {
